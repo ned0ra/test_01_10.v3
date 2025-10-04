@@ -1,0 +1,32 @@
+services:
+  web:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - ENV=docker_set
+    depends_on:
+      - db
+    volumes:
+      - ./vars:/app/vars
+      - ./app:/app/app
+      - ./web_app.py:/app/web_app.py
+    command: >
+      sh -c "
+        echo 'Запускаем приложение...' &&
+        python web_app.py
+      "
+
+  db:
+    image: mariadb:10.8
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: fints_6
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    ports:
+      - "3306:3306"
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+
+volumes:
+  mariadb_data:
